@@ -1,0 +1,579 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#0d0d14;color:#e8e8f0;font-family:var(--font-sans);}
+.app{max-width:900px;margin:0 auto;padding:1rem;background:#0d0d14;min-height:100vh;}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);}
+
+.hero{border-radius:20px;padding:2rem 1.5rem;margin-bottom:1.25rem;background:#13131f;border:1.5px solid #7F77DD44;text-align:center;}
+.hero h1{font-size:26px;font-weight:500;color:#a89fff;margin-bottom:6px;}
+.hero p{font-size:14px;color:#8888aa;margin-bottom:1rem;}
+.hero-pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+.hero-pill{background:#1e1e30;border:1px solid #7F77DD55;border-radius:20px;padding:4px 14px;font-size:12px;color:#a89fff;}
+
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.25rem;}
+.ntab{padding:8px 14px;border-radius:20px;border:1.5px solid #2a2a40;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;background:#13131f;color:#6666aa;}
+.ntab:hover{border-color:#7F77DD;color:#c0bfff;}
+.ntab.on{color:#0d0d14;border-color:transparent;}
+
+.sec{display:none;}
+.sec.on{display:block;}
+
+.card{background:#13131f;border:1px solid #2a2a3d;border-radius:16px;padding:1.25rem;margin-bottom:1rem;}
+.card-hdr{display:flex;align-items:center;gap:10px;margin-bottom:1rem;}
+.card-ico{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.card-ttl{font-size:17px;font-weight:500;color:#e0dfff;}
+.card-sub{font-size:13px;color:#6666aa;}
+
+.instr{border-left:3px solid #7F77DD;border-radius:0 8px 8px 0;background:#1a1a2e;padding:10px 14px;margin-bottom:1rem;font-size:13px;color:#a89fff;}
+
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:10px;border:1.5px solid #2a2a40;background:#13131f;color:#c0bfff;font-size:14px;cursor:pointer;font-weight:500;transition:all .15s;}
+.btn:hover{border-color:#7F77DD;background:#1e1e30;}
+.btn.pri{background:#7F77DD;color:#0d0d14;border-color:#7F77DD;font-weight:500;}
+.btn.pri:hover{background:#a89fff;}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:1rem;}
+
+.progress-wrap{background:#1e1e30;border-radius:20px;height:8px;overflow:hidden;margin-bottom:1rem;}
+.progress-bar{height:8px;border-radius:20px;background:#7F77DD;transition:width .4s;}
+
+.vocab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;}
+.vcard{border-radius:12px;padding:12px 8px;text-align:center;cursor:pointer;border:1.5px solid #2a2a3d;background:#1a1a2e;transition:all .15s;}
+.vcard:hover{border-color:#7F77DD55;transform:scale(1.03);}
+.vcard.open{border-color:#7F77DD;background:#1e1e30;}
+.vcard-en{font-size:16px;font-weight:500;color:#a89fff;}
+.vcard-pron{font-size:10px;font-style:italic;color:#5555aa;margin:2px 0;}
+.vcard-es{font-size:13px;color:#c0bfff;display:none;}
+.vcard-ex{font-size:11px;font-style:italic;color:#6699ff;display:none;margin-top:4px;}
+.vcard-hint{font-size:11px;color:#44446a;}
+.vcard.open .vcard-es,.vcard.open .vcard-ex{display:block;}
+.vcard.open .vcard-hint{display:none;}
+
+.cat-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem;}
+.ctab{padding:6px 14px;border-radius:14px;font-size:13px;font-weight:500;cursor:pointer;border:1.5px solid #2a2a40;background:#1a1a2e;color:#8888cc;transition:all .15s;}
+.ctab.on{color:#0d0d14;}
+.ctab:hover:not(.on){border-color:#7F77DD66;color:#a89fff;}
+
+.q-box{border-radius:14px;padding:1.25rem;margin-bottom:1rem;background:#1a1a2e;border:1px solid #2a2a3d;}
+.q-emoji{font-size:52px;display:block;text-align:center;margin-bottom:.75rem;}
+.q-txt{font-size:17px;font-weight:500;color:#e0dfff;text-align:center;margin-bottom:1rem;}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.opt{padding:12px;border-radius:10px;border:1.5px solid #2a2a40;background:#13131f;font-size:15px;font-weight:500;cursor:pointer;text-align:center;transition:all .15s;color:#c0bfff;}
+.opt:hover{border-color:#7F77DD;background:#1e1e30;}
+.opt.ok{border-color:#1D9E75;background:#0d2a1e;color:#5DCAA5;}
+.opt.err{border-color:#E24B4A;background:#2a0d0d;color:#F09595;}
+
+.score-box{border-radius:14px;padding:1rem;text-align:center;margin-top:1rem;background:#1a1a2e;border:1px solid #2a2a3d;}
+.score-num{font-size:32px;font-weight:500;color:#a89fff;}
+.score-lbl{font-size:13px;color:#6666aa;margin-top:4px;}
+
+.memory-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:520px;margin:0 auto;}
+.mem-card{border-radius:12px;height:80px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;border:1.5px solid #2a2a3d;background:#1a1a2e;font-size:13px;font-weight:500;transition:all .2s;color:#8888cc;gap:3px;}
+.mem-card.face{background:#1e1e30;color:#c0bfff;border-color:#7F77DD66;}
+.mem-card.matched{border-color:#1D9E75;background:#0d2a1e;color:#5DCAA5;}
+.mem-card.wrong-flash{border-color:#E24B4A;background:#2a0d0d;}
+
+.speed-display{text-align:center;padding:1rem 0;}
+.speed-emoji{font-size:64px;display:block;margin-bottom:8px;}
+.speed-input{border:2px solid #7F77DD;border-radius:10px;padding:10px 16px;font-size:20px;width:200px;text-align:center;background:#1a1a2e;color:#e0dfff;outline:none;}
+.speed-timer{font-size:32px;font-weight:500;color:#ff6b6b;margin-top:8px;}
+.speed-hint{font-size:13px;color:#6666aa;margin-top:4px;}
+.speed-fb{font-size:15px;font-weight:500;margin-top:8px;}
+
+.fill-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #1e1e30;}
+.fill-row:last-child{border-bottom:none;}
+.fill-word{font-size:18px;font-weight:500;color:#a89fff;letter-spacing:3px;}
+.fill-inp{border:none;border-bottom:2px solid #7F77DD44;background:transparent;font-size:15px;width:100px;outline:none;color:#a89fff;font-weight:500;padding:2px 4px;text-align:center;}
+.fill-inp:focus{border-bottom-color:#7F77DD;}
+.fill-inp.ok{border-bottom-color:#1D9E75;color:#5DCAA5;}
+.fill-inp.err{border-bottom-color:#E24B4A;color:#F09595;}
+.fill-es{font-size:12px;color:#44446a;}
+
+.bingo-call-box{border-radius:14px;padding:1rem;text-align:center;margin-bottom:1rem;background:#1a1a2e;border:1px solid #7F77DD33;}
+.bc-word{font-size:22px;font-weight:500;color:#a89fff;margin-top:6px;}
+.bc-es{font-size:14px;color:#6666aa;}
+.bingo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:440px;margin:0 auto 1rem;}
+.bingo-cell{border-radius:10px;padding:10px 6px;text-align:center;border:1.5px solid #2a2a3d;cursor:pointer;background:#1a1a2e;transition:all .15s;}
+.bingo-cell:hover{border-color:#7F77DD55;}
+.bingo-cell.called{border-color:#BA7517;background:#1e1a0d;}
+.bingo-cell.marked{border-color:#1D9E75;background:#0d2a1e;}
+.bc-cell-word{font-size:13px;font-weight:500;color:#c0bfff;}
+.bc-cell-es{font-size:10px;color:#44446a;margin-top:2px;}
+.bingo-win{border-radius:12px;padding:1rem;background:#0d2a1e;border:2px solid #1D9E75;text-align:center;font-size:16px;font-weight:500;color:#5DCAA5;margin-top:.75rem;}
+
+.dialog-line{margin-bottom:.6rem;}
+.dialog-speaker{font-weight:500;color:#a89fff;}
+.dialog-speech{color:#e0dfff;}
+.dialog-tr{font-size:12px;color:#44446a;font-style:italic;}
+
+.hw-block{background:#1a1a2e;border-radius:12px;padding:1rem;margin-bottom:1rem;border:1px solid #2a2a3d;}
+.hw-title{font-size:14px;font-weight:500;color:#a89fff;margin-bottom:.5rem;}
+.hw-body{font-size:13px;color:#8888aa;line-height:1.8;}
+
+.ag-item{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #1e1e30;}
+.ag-item:last-child{border-bottom:none;}
+.ag-time{font-size:12px;border-radius:8px;padding:3px 10px;min-width:72px;text-align:center;flex-shrink:0;margin-top:2px;font-weight:500;}
+.ag-txt{font-size:14px;color:#c0bfff;line-height:1.5;}
+.ag-txt small{color:#44446a;font-size:12px;}
+
+.level-badge{display:inline-block;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:500;margin-left:6px;}
+.lv-all{background:#1e1e30;color:#a89fff;}
+.lv-adv{background:#1a2e1a;color:#5DCAA5;}
+</style>
+
+<div class="app">
+<h2 class="sr-only">Clase de inglés modo oscuro: vocabulario del día a día</h2>
+
+<div class="hero">
+  <h1>Everyday English — Vocabulario</h1>
+  <p>Clase de 60 minutos para padre e hijo — ¡Aprende palabras que usarás todos los días!</p>
+  <div class="hero-pills">
+    <span class="hero-pill">60 minutos</span>
+    <span class="hero-pill">Principiante + Intermedio</span>
+    <span class="hero-pill">5 actividades</span>
+    <span class="hero-pill">+40 palabras</span>
+  </div>
+</div>
+
+<div class="nav" id="nav"></div>
+
+<div class="sec on" id="sec-agenda">
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-ico" style="background:#1e1e30;">📋</div>
+      <div><div class="card-ttl">Plan de la clase</div><div class="card-sub">60 minutos de vocabulario práctico</div></div>
+    </div>
+    <div class="ag-item"><span class="ag-time" style="background:#7F77DD;color:#0d0d14;">0–5 min</span><div class="ag-txt"><strong>Calentamiento</strong> <span class="level-badge lv-all">todos</span><br><small>¿Qué palabras en inglés ya saben? Mini ronda oral en voz alta</small></div></div>
+    <div class="ag-item"><span class="ag-time" style="background:#378ADD;color:#0d0d14;">5–18 min</span><div class="ag-txt"><strong>Lección: Vocabulario del día a día</strong> <span class="level-badge lv-all">todos</span><br><small>Más de 40 palabras organizadas por tema. Toca cada tarjeta para aprender</small></div></div>
+    <div class="ag-item"><span class="ag-time" style="background:#1D9E75;color:#0d0d14;">18–26 min</span><div class="ag-txt"><strong>Actividad 1 — Quiz relámpago</strong> <span class="level-badge lv-all">todos</span><br><small>10 preguntas de selección múltiple. ¡Compitan!</small></div></div>
+    <div class="ag-item"><span class="ag-time" style="background:#D4537E;color:#0d0d14;">26–34 min</span><div class="ag-txt"><strong>Actividad 2 — Mini diálogo</strong> <span class="level-badge lv-all">todos</span><br><small>Reading en voz alta: cada uno toma un papel</small></div></div>
+    <div class="ag-item"><span class="ag-time" style="background:#D85A30;color:#0d0d14;">34–43 min</span><div class="ag-txt"><strong>Actividad 3 — Completa la frase</strong> <span class="level-badge lv-adv">más reto</span><br><small>Frases con espacios en blanco para rellenar</small></div></div>
+    <div class="ag-item"><span class="ag-time" style="background:#BA7517;color:#0d0d14;">43–52 min</span><div class="ag-txt"><strong>Actividad 4 — Memory</strong> <span class="level-badge lv-all">todos</span><br><small>Encuentra las parejas: inglés ↔ español</small></div></div>
+    <div class="ag-item"><span class="ag-time" style="background:#639922;color:#0d0d14;">52–60 min</span><div class="ag-txt"><strong>Tarea para casa</strong><br><small>Ejercicios listos para practicar solos. Sin buscar nada externo.</small></div></div>
+  </div>
+</div>
+
+<div class="sec" id="sec-leccion">
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-ico" style="background:#1e1e30;">🗂</div>
+      <div><div class="card-ttl">Vocabulario del día a día</div><div class="card-sub">Toca cada tarjeta para revelar significado y ejemplo</div></div>
+    </div>
+    <div class="instr">Lean cada palabra en voz alta. El hijo puede ayudar al papá con la pronunciación. ¡Repitan 3 veces cada una!</div>
+    <div class="cat-tabs" id="ctabs"></div>
+    <div class="vocab-grid" id="vocab-grid"></div>
+    <div class="btn-row">
+      <button class="btn pri" onclick="revealAllV()">Mostrar todos</button>
+      <button class="btn" onclick="hideAllV()">Ocultar todos</button>
+    </div>
+  </div>
+</div>
+
+<div class="sec" id="sec-quiz">
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-ico" style="background:#1a2e1a;">🎯</div>
+      <div><div class="card-ttl">Actividad 1 — Quiz relámpago</div><div class="card-sub">10 preguntas — ¿Sabes la traducción?</div></div>
+    </div>
+    <div class="instr">Lee la palabra en inglés y elige su significado en español. ¡El papá y el hijo pueden competir al mismo tiempo!</div>
+    <div class="progress-wrap"><div class="progress-bar" id="qpbar" style="width:0%;"></div></div>
+    <div id="quiz-area"></div>
+    <div class="score-box" id="quiz-score" style="display:none;">
+      <div class="score-num" id="qsnum">0/10</div>
+      <div class="score-lbl" id="qsmsg"></div>
+    </div>
+    <div class="btn-row"><button class="btn pri" onclick="startQuiz()">Reiniciar</button></div>
+  </div>
+</div>
+
+<div class="sec" id="sec-dialogo">
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-ico" style="background:#1a1a2e;">💬</div>
+      <div><div class="card-ttl">Actividad 2 — Mini diálogo</div><div class="card-sub">A regular day — Un día normal</div></div>
+    </div>
+    <div class="instr">Léanlo en voz alta: el hijo hace de "Alex" y el papá de "Dad". Primero sin ver la traducción. Luego la activan con el botón.</div>
+    <div id="dialog-content"></div>
+    <div class="btn-row">
+      <button class="btn" id="btn-tr" onclick="toggleTr()">Mostrar traducción</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-ico" style="background:#1a2e1a;">🔍</div>
+      <div><div class="card-ttl">¿Las encontraste?</div><div class="card-sub">Palabras del vocabulario en el diálogo</div></div>
+    </div>
+    <p style="font-size:14px;color:#8888aa;line-height:1.8;">Busca estas palabras en el diálogo de arriba: <span style="color:#a89fff;font-weight:500;">busy, tired, late, available, forget, handle, later, great, excited, deal</span>. ¿Cuántas encontraste?</p>
+  </div>
+</div>
+
+<div class="sec" id="sec-fill">
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-ico" style="background:#1e1a0d;">✍️</div>
+      <div><div class="card-ttl">Actividad 3 — Completa la frase</div><div class="card-sub">Escribe la palabra correcta en inglés</div></div>
+    </div>
+    <div class="instr">Lee la oración. La pista entre paréntesis es el significado en español. Escribe la palabra en inglés que falta.</div>
+    <div id="fill-area"></div>
+    <div class="btn-row">
+      <button class="btn pri" onclick="checkFill()">Verificar</button>
+      <button class="btn" onclick="revealFill()">Ver respuestas</button>
+      <button class="btn" onclick="resetFill()">Reiniciar</button>
+    </div>
+    <div class="score-box" id="fill-score" style="display:none;">
+      <div class="score-num" id="fill-snum">0/8</div>
+      <div class="score-lbl">Respuestas correctas</div>
+    </div>
+  </div>
+</div>
+
+<div class="sec" id="sec-memory">
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-ico" style="background:#1e1e30;">🃏</div>
+      <div><div class="card-ttl">Actividad 4 — Memory</div><div class="card-sub">Encuentra la pareja inglés ↔ español</div></div>
+    </div>
+    <div class="instr">Haz clic en dos tarjetas. Si la palabra en inglés y su traducción en español coinciden, ¡anotaste una pareja! ¡El que encuentre más gana!</div>
+    <div class="memory-grid" id="memory-grid"></div>
+    <div class="score-box">
+      <div class="score-num" id="mem-score">0 / 8</div>
+      <div class="score-lbl">Parejas encontradas</div>
+    </div>
+    <div id="mem-win" style="display:none;" class="bingo-win">¡¡Ganaron!! ¡Encontraron todas las parejas!</div>
+    <div class="btn-row"><button class="btn pri" onclick="startMemory()">Nuevo juego</button></div>
+  </div>
+</div>
+
+<div class="sec" id="sec-tarea">
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-ico" style="background:#1a2e1a;">📝</div>
+      <div><div class="card-ttl">Tarea para casa</div><div class="card-sub">15–20 minutos — Todo el material está aquí</div></div>
+    </div>
+    <div class="instr">Sin buscar nada externo. Todo lo que necesitan está en estos ejercicios. ¡Practiquen juntos o cada uno por su cuenta!</div>
+
+    <div class="hw-block">
+      <div class="hw-title">1. Flashcards mentales</div>
+      <div class="hw-body">Sin mirar la lista, escriban en un papel todas las palabras en inglés que recuerden. El objetivo del papá: 10 palabras. El objetivo del hijo: 20 palabras. Luego comparen con la lección.</div>
+    </div>
+
+    <div class="hw-block">
+      <div class="hw-title">2. Completa la frase — Tarea (palabras nuevas)</div>
+      <div class="hw-body" id="hw-fill-content"></div>
+    </div>
+
+    <div class="hw-block">
+      <div class="hw-title">3. Relaciona las columnas</div>
+      <div class="hw-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:.5rem;">
+          <div>
+            <div style="font-size:13px;font-weight:500;color:#a89fff;margin-bottom:6px;">Inglés</div>
+            <div style="font-size:13px;line-height:2.4;color:#c0bfff;">1. Huge<br>2. Wrong<br>3. Brave<br>4. Remind<br>5. Proud<br>6. Upset</div>
+          </div>
+          <div>
+            <div style="font-size:13px;font-weight:500;color:#5DCAA5;margin-bottom:6px;">Español (mezcla)</div>
+            <div style="font-size:13px;line-height:2.4;color:#c0bfff;">A. Enojado / molesto<br>B. Enorme<br>C. Equivocado<br>D. Orgulloso<br>E. Valiente<br>F. Recordar</div>
+          </div>
+        </div>
+        <div style="margin-top:.75rem;font-size:12px;color:#44446a;">Respuestas: 1-B, 2-C, 3-E, 4-F, 5-D, 6-A</div>
+      </div>
+    </div>
+
+    <div class="hw-block">
+      <div class="hw-title">4. Escribe 5 oraciones</div>
+      <div class="hw-body">
+        Usando las palabras de la clase, escriban 5 oraciones cortas en inglés. Usen este modelo de guía:<br><br>
+        <span style="color:#a89fff;">"I feel <em>tired</em> today."</span><br>
+        <span style="color:#a89fff;">"She is very <em>kind</em> and <em>honest</em>."</span><br>
+        <span style="color:#a89fff;">"Don't <em>forget</em> the meeting!"</span><br><br>
+        No importa si hay pequeños errores. ¡Lo importante es intentarlo!
+      </div>
+    </div>
+
+    <div class="hw-block">
+      <div class="hw-title">5. Mini crucigrama en papel</div>
+      <div class="hw-body">
+        Completa las palabras en inglés usando las pistas en español:<br><br>
+        <span style="color:#a89fff;font-weight:500;">Horizontal:</span><br>
+        1. Lo contrario de "early" → _ _ _ _ (pista: llegar así es malo) <em style="color:#44446a;">[LATE]</em><br>
+        3. Cuando no tienes energía → _ _ _ _ _ <em style="color:#44446a;">[TIRED]</em><br>
+        5. Sinónimo de "big", algo muy grande → _ _ _ _ <em style="color:#44446a;">[HUGE]</em><br><br>
+        <span style="color:#a89fff;font-weight:500;">Vertical:</span><br>
+        2. No recordar algo → _ _ _ _ _ _ <em style="color:#44446a;">[FORGET]</em><br>
+        4. Lo que sientes cuando algo sale bien → _ _ _ _ _ <em style="color:#44446a;">[PROUD]</em>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+const cats = [
+  {id:'emociones', label:'Emociones', color:'#7F77DD', dark:'#1e1e30', foods:[
+    {en:'Tired',es:'Cansado/a',p:'/ˈtaɪərd/',ex:'"I am so tired today."'},
+    {en:'Excited',es:'Emocionado/a',p:'/ɪkˈsaɪtɪd/',ex:'"I am excited about the trip!"'},
+    {en:'Upset',es:'Molesto / Enojado',p:'/ʌpˈsɛt/',ex:'"She is upset with me."'},
+    {en:'Proud',es:'Orgulloso/a',p:'/praʊd/',ex:'"I am so proud of you."'},
+    {en:'Nervous',es:'Nervioso/a',p:'/ˈnɜːrvəs/',ex:'"I feel nervous about the exam."'},
+    {en:'Bored',es:'Aburrido/a',p:'/bɔːrd/',ex:'"This is boring."'},
+  ]},
+  {id:'actitudes', label:'Actitudes', color:'#378ADD', dark:'#1a1e2e', foods:[
+    {en:'Busy',es:'Ocupado/a',p:'/ˈbɪzi/',ex:'"Sorry, I am busy right now."'},
+    {en:'Honest',es:'Honesto/a',p:'/ˈɒnɪst/',ex:'"Always be honest."'},
+    {en:'Brave',es:'Valiente',p:'/breɪv/',ex:'"She is very brave."'},
+    {en:'Kind',es:'Amable',p:'/kaɪnd/',ex:'"He is so kind to everyone."'},
+    {en:'Lazy',es:'Perezoso/a',p:'/ˈleɪzi/',ex:'"Don\'t be lazy!"'},
+    {en:'Stubborn',es:'Terco/a',p:'/ˈstʌbərn/',ex:'"He is very stubborn."'},
+    {en:'Confident',es:'Seguro de sí mismo',p:'/ˈkɒnfɪdənt/',ex:'"Be confident!"'},
+  ]},
+  {id:'situaciones', label:'Situaciones', color:'#1D9E75', dark:'#0d1e18', foods:[
+    {en:'Late',es:'Tarde / Tardío',p:'/leɪt/',ex:'"Sorry, I am late!"'},
+    {en:'Available',es:'Disponible',p:'/əˈveɪləbəl/',ex:'"Are you available tomorrow?"'},
+    {en:'In a rush',es:'De afán / Apurado',p:'/ɪn ə rʌʃ/',ex:'"I can\'t talk, I\'m in a rush."'},
+    {en:'Deal',es:'Trato / Acuerdo',p:'/diːl/',ex:'"It\'s a deal!"'},
+    {en:'Handle',es:'Manejar / Lidiar con',p:'/ˈhændəl/',ex:'"I can handle it."'},
+    {en:'Mess',es:'Desorden / Lío',p:'/mɛs/',ex:'"This room is a mess!"'},
+    {en:'Huge',es:'Enorme / Gigante',p:'/hjuːdʒ/',ex:'"That\'s a huge mistake."'},
+  ]},
+  {id:'acciones', label:'Acciones', color:'#D4537E', dark:'#2a1020', foods:[
+    {en:'Forget',es:'Olvidar',p:'/fərˈɡɛt/',ex:'"Don\'t forget to call me!"'},
+    {en:'Remind',es:'Recordarle a alguien',p:'/rɪˈmaɪnd/',ex:'"Remind me later, please."'},
+    {en:'Manage',es:'Lograr / Arreglárselas',p:'/ˈmænɪdʒ/',ex:'"I can manage it alone."'},
+    {en:'Figure out',es:'Resolver / Descubrir',p:'/ˈfɪɡər aʊt/',ex:'"Let me figure it out."'},
+    {en:'Give up',es:'Rendirse',p:'/ɡɪv ʌp/',ex:'"Never give up!"'},
+    {en:'Show up',es:'Aparecer / Llegar',p:'/ʃoʊ ʌp/',ex:'"He didn\'t show up."'},
+    {en:'Look forward to',es:'Tener ganas de algo',p:'/lʊk ˈfɔːrwərd tuː/',ex:'"I look forward to seeing you."'},
+  ]},
+  {id:'cotidiano', label:'Cotidiano', color:'#BA7517', dark:'#1e1a0d', foods:[
+    {en:'Later',es:'Después / Más tarde',p:'/ˈleɪtər/',ex:'"See you later!"'},
+    {en:'Actually',es:'En realidad / De hecho',p:'/ˈæktʃuəli/',ex:'"Actually, I was wrong."'},
+    {en:'Anyway',es:'De todas formas',p:'/ˈɛniweɪ/',ex:'"Anyway, let\'s move on."'},
+    {en:'Basically',es:'Básicamente',p:'/ˈbeɪsɪkli/',ex:'"Basically, I agree with you."'},
+    {en:'Obviously',es:'Obviamente',p:'/ˈɒbviəsli/',ex:'"Obviously, that\'s wrong."'},
+    {en:'Definitely',es:'Definitivamente',p:'/ˈdɛfɪnɪtli/',ex:'"I definitely need help."'},
+    {en:'Wrong',es:'Equivocado / Incorrecto',p:'/rɒŋ/',ex:'"You are wrong."'},
+  ]},
+];
+
+const allWords = cats.flatMap(c => c.foods.map(f => ({...f, cid:c.id})));
+
+const sections = [
+  {id:'agenda',label:'Plan',color:'#7F77DD'},
+  {id:'leccion',label:'Vocabulario',color:'#378ADD'},
+  {id:'quiz',label:'Quiz',color:'#1D9E75'},
+  {id:'dialogo',label:'Diálogo',color:'#D4537E'},
+  {id:'fill',label:'Escritura',color:'#D85A30'},
+  {id:'memory',label:'Memory',color:'#BA7517'},
+  {id:'tarea',label:'Tarea',color:'#639922'},
+];
+
+const navEl = document.getElementById('nav');
+sections.forEach(s => {
+  const b = document.createElement('button');
+  b.className = 'ntab'+(s.id==='agenda'?' on':'');
+  b.textContent = s.label;
+  if(s.id==='agenda'){b.style.background=s.color;b.style.color='#0d0d14';}
+  b.dataset.color=s.color;
+  b.onclick=()=>{
+    document.querySelectorAll('.ntab').forEach(x=>{x.classList.remove('on');x.style.background='';x.style.color='';});
+    b.classList.add('on');b.style.background=s.color;b.style.color='#0d0d14';
+    document.querySelectorAll('.sec').forEach(x=>x.classList.remove('on'));
+    document.getElementById('sec-'+s.id).classList.add('on');
+  };
+  navEl.appendChild(b);
+});
+
+let curCat='emociones';
+function buildCtabs(){
+  const c=document.getElementById('ctabs');c.innerHTML='';
+  cats.forEach(cat=>{
+    const b=document.createElement('button');
+    b.className='ctab'+(cat.id===curCat?' on':'');
+    b.textContent=cat.label;
+    if(cat.id===curCat){b.style.background=cat.color;b.style.color='#0d0d14';b.style.borderColor=cat.color;}
+    else{b.style.borderColor=cat.color+'55';}
+    b.onclick=()=>{curCat=cat.id;buildCtabs();buildVGrid();};
+    c.appendChild(b);
+  });
+}
+function buildVGrid(){
+  const cat=cats.find(c=>c.id===curCat);
+  const g=document.getElementById('vocab-grid');g.innerHTML='';
+  cat.foods.forEach(f=>{
+    const d=document.createElement('div');d.className='vcard';
+    d.style.borderColor=cat.color+'33';
+    d.innerHTML=`<div class="vcard-en" style="color:${cat.color};">${f.en}</div><div class="vcard-pron">${f.p}</div><div class="vcard-es">${f.es}</div><div class="vcard-ex" style="color:${cat.color}99;">${f.ex}</div><div class="vcard-hint">toca para ver</div>`;
+    d.onclick=()=>{
+      const open=d.classList.toggle('open');
+      d.style.borderColor=open?cat.color:cat.color+'33';
+    };
+    g.appendChild(d);
+  });
+}
+function revealAllV(){document.querySelectorAll('.vcard').forEach(d=>{d.classList.add('open');d.querySelectorAll('.vcard-es,.vcard-ex').forEach(x=>x.style.display='block');d.querySelector('.vcard-hint').style.display='none';});}
+function hideAllV(){document.querySelectorAll('.vcard').forEach(d=>{d.classList.remove('open');d.querySelectorAll('.vcard-es,.vcard-ex').forEach(x=>x.style.display='none');d.querySelector('.vcard-hint').style.display='block';});}
+buildCtabs();buildVGrid();
+
+const quizData=[
+  {en:'Tired',opts:['Feliz','Cansado/a','Ocupado/a','Valiente'],ans:'Cansado/a'},
+  {en:'Forget',opts:['Recordar','Manejar','Olvidar','Llegar'],ans:'Olvidar'},
+  {en:'Honest',opts:['Perezoso/a','Nervioso/a','Terco/a','Honesto/a'],ans:'Honesto/a'},
+  {en:'Huge',opts:['Pequeño','Enorme','Rápido','Tarde'],ans:'Enorme'},
+  {en:'Deal',opts:['Problema','Trato/Acuerdo','Lío','Acción'],ans:'Trato/Acuerdo'},
+  {en:'Available',opts:['Ocupado/a','Disponible','Tarde','Seguro'],ans:'Disponible'},
+  {en:'Proud',opts:['Molesto','Aburrido','Orgulloso/a','Nervioso/a'],ans:'Orgulloso/a'},
+  {en:'Give up',opts:['Aparecer','Rendirse','Resolver','Recordar'],ans:'Rendirse'},
+  {en:'Actually',opts:['Básicamente','Definitivamente','En realidad','De todas formas'],ans:'En realidad'},
+  {en:'Upset',opts:['Cansado/a','Valiente','Molesto/Enojado','Emocionado'],ans:'Molesto/Enojado'},
+];
+let qIdx=0,qSc=0,qAns=false;
+function startQuiz(){qIdx=0;qSc=0;qAns=false;document.getElementById('quiz-score').style.display='none';document.getElementById('qpbar').style.width='0%';showQ();}
+function showQ(){
+  const qa=document.getElementById('quiz-area');
+  if(qIdx>=quizData.length){
+    qa.innerHTML='';
+    document.getElementById('quiz-score').style.display='block';
+    document.getElementById('qsnum').textContent=qSc+'/10';
+    document.getElementById('qsmsg').textContent=qSc<5?'¡Sigan practicando!':qSc<8?'¡Muy bien! ¡Casi perfectos!':'¡Excelentes! ¡Dominan el vocabulario!';
+    return;
+  }
+  qAns=false;
+  document.getElementById('qpbar').style.width=((qIdx/10)*100)+'%';
+  const q=quizData[qIdx];
+  const sh=[...q.opts].sort(()=>Math.random()-.5);
+  qa.innerHTML=`<div class="q-box"><div class="q-txt">¿Qué significa en español? <span style="color:#a89fff;font-size:20px;">"${q.en}"</span></div><div class="opts" id="opts"></div></div>`;
+  sh.forEach(o=>{
+    const b=document.createElement('button');b.className='opt';b.textContent=o;
+    b.onclick=()=>{
+      if(qAns)return;qAns=true;
+      document.querySelectorAll('.opt').forEach(x=>x.classList.remove('ok','err'));
+      if(o===q.ans){b.classList.add('ok');qSc++;}
+      else{b.classList.add('err');document.querySelectorAll('.opt').forEach(x=>{if(x.textContent===q.ans)x.classList.add('ok');});}
+      setTimeout(()=>{qIdx++;showQ();},900);
+    };
+    document.getElementById('opts').appendChild(b);
+  });
+}
+startQuiz();
+
+const dialogLines=[
+  {sp:'Alex',en:'Hey Dad! Are you available this weekend?',es:'¡Oye, papá! ¿Estás disponible este fin de semana?'},
+  {sp:'Dad',en:'Actually, I am a little busy on Saturday. What\'s up?',es:'En realidad, estoy un poco ocupado el sábado. ¿Qué pasa?'},
+  {sp:'Alex',en:'I got tickets for a concert! I am so excited.',es:'¡Conseguí entradas para un concierto! Estoy muy emocionado.'},
+  {sp:'Dad',en:'That sounds great! I hope I can handle it — I don\'t want to be late.',es:'¡Eso suena genial! Espero poder manejarlo — no quiero llegar tarde.'},
+  {sp:'Alex',en:'Don\'t forget — it starts at 8. I\'ll remind you.',es:'No olvides — empieza a las 8. Yo te recuerdo.'},
+  {sp:'Dad',en:'Perfect. It\'s a deal. See you later!',es:'Perfecto. Es un trato. ¡Nos vemos después!'},
+];
+let showTr=false;
+function buildDialog(){
+  const c=document.getElementById('dialog-content');
+  dialogLines.forEach(l=>{
+    const d=document.createElement('div');d.className='dialog-line';
+    d.innerHTML=`<span class="dialog-speaker">${l.sp}:</span> <span class="dialog-speech">${l.en}</span> <span class="dialog-tr" id="tr-${l.sp+l.en.slice(0,4)}" style="display:none;"> — ${l.es}</span>`;
+    c.appendChild(d);
+  });
+}
+function toggleTr(){
+  showTr=!showTr;
+  document.querySelectorAll('.dialog-tr').forEach(t=>t.style.display=showTr?'inline':'none');
+  document.getElementById('btn-tr').textContent=showTr?'Ocultar traducción':'Mostrar traducción';
+}
+buildDialog();
+
+const fillExs=[
+  {sent:['I need to', '', 'my boss about the meeting.'], blank:1, ans:'remind', hint:'(recordarle a alguien)'},
+  {sent:['Don\'t', '', '', 'to buy milk!'], blank:1, ans:'forget', hint:'(olvidar)'},
+  {sent:['She is very', '', '— she never lies.'], blank:1, ans:'honest', hint:'(honesta)'},
+  {sent:['I can', '', 'it by myself, don\'t worry.'], blank:1, ans:'handle', hint:'(manejarlo)'},
+  {sent:['Are you', '', 'for a call tomorrow?'], blank:1, ans:'available', hint:'(disponible)'},
+  {sent:['Never', '', 'up! You can do it.'], blank:1, ans:'give', hint:'(rendirse — "give ___")'},
+  {sent:['I am so', '', 'about the trip!'], blank:1, ans:'excited', hint:'(emocionado/a)'},
+  {sent:['', '', ', I think you\'re right.'], blank:0, ans:'Actually', hint:'(en realidad)'},
+];
+function buildFill(){
+  const c=document.getElementById('fill-area');c.innerHTML='';
+  fillExs.forEach((ex,i)=>{
+    const row=document.createElement('div');row.className='fill-row';
+    let html='<div style="font-size:15px;color:#c0bfff;display:flex;flex-wrap:wrap;align-items:center;gap:5px;">';
+    ex.sent.forEach((part,pi)=>{
+      if(pi===ex.blank){html+=`<input class="fill-inp" id="fi-${i}" type="text" placeholder="..." autocomplete="off"/><span class="fill-es">${ex.hint}</span>`;}
+      else if(part){html+=`<span>${part}</span>`;}
+    });
+    html+='</div>';
+    row.innerHTML=html;
+    row.querySelector('input').dataset.ans=ex.ans.toLowerCase();
+    c.appendChild(row);
+  });
+}
+function checkFill(){
+  let sc=0;
+  fillExs.forEach((_,i)=>{
+    const inp=document.getElementById('fi-'+i);
+    if(inp.value.trim().toLowerCase()===inp.dataset.ans){inp.className='fill-inp ok';sc++;}
+    else{inp.className='fill-inp err';}
+  });
+  document.getElementById('fill-score').style.display='block';
+  document.getElementById('fill-snum').textContent=sc+'/'+fillExs.length;
+}
+function revealFill(){fillExs.forEach((_,i)=>{const inp=document.getElementById('fi-'+i);inp.value=inp.dataset.ans;inp.className='fill-inp ok';});}
+function resetFill(){buildFill();document.getElementById('fill-score').style.display='none';}
+buildFill();
+
+const memPairs=[
+  {en:'Tired',es:'Cansado/a'},{en:'Forget',es:'Olvidar'},{en:'Honest',es:'Honesto/a'},
+  {en:'Proud',es:'Orgulloso/a'},{en:'Deal',es:'Trato'},{en:'Huge',es:'Enorme'},
+  {en:'Brave',es:'Valiente'},{en:'Upset',es:'Molesto'},
+];
+let memFlipped=[],memMatched=0;
+function startMemory(){
+  memFlipped=[];memMatched=0;
+  document.getElementById('mem-score').textContent='0 / 8';
+  document.getElementById('mem-win').style.display='none';
+  const pairs=[];
+  memPairs.forEach(p=>{
+    pairs.push({val:p.en,match:p.en,type:'en'});
+    pairs.push({val:p.es,match:p.en,type:'es'});
+  });
+  const shuffled=pairs.sort(()=>Math.random()-.5);
+  const g=document.getElementById('memory-grid');g.innerHTML='';
+  shuffled.forEach((c,i)=>{
+    const d=document.createElement('div');d.className='mem-card';
+    d.dataset.match=c.match;d.dataset.face=c.val;
+    d.textContent='?';
+    d.onclick=()=>flipMem(d);
+    g.appendChild(d);
+  });
+}
+function flipMem(el){
+  if(el.classList.contains('matched')||el.classList.contains('face')||memFlipped.length>=2)return;
+  el.classList.add('face');el.textContent=el.dataset.face;
+  memFlipped.push(el);
+  if(memFlipped.length===2){
+    const [a,b]=memFlipped;
+    if(a.dataset.match===b.dataset.match&&a!==b){
+      a.classList.add('matched');b.classList.add('matched');memMatched++;
+      document.getElementById('mem-score').textContent=memMatched+' / 8';
+      if(memMatched===8)document.getElementById('mem-win').style.display='block';
+      memFlipped=[];
+    } else {
+      setTimeout(()=>{
+        a.classList.add('wrong-flash');b.classList.add('wrong-flash');
+        setTimeout(()=>{[a,b].forEach(x=>{x.classList.remove('face','wrong-flash');x.textContent='?';});memFlipped=[];},600);
+      },500);
+    }
+  }
+}
+startMemory();
+
+const hwFill=[
+  {sent:'I am really _____ about your decision.',ans:'proud',hint:'(orgulloso/a)'},
+  {sent:'Don\'t _____ up — you are almost there!',ans:'give',hint:'(rendirse)'},
+  {sent:'She is _____, she always tells the truth.',ans:'honest',hint:'(honesta)'},
+  {sent:'Are you _____ on Friday evening?',ans:'available',hint:'(disponible)'},
+  {sent:'He didn\'t _____ up for the meeting.',ans:'show',hint:'(aparecer — show ___)'},
+];
+const hwEl=document.getElementById('hw-fill-content');
+hwFill.forEach((ex,i)=>{
+  hwEl.innerHTML+=`<div style="margin-bottom:.5rem;">${i+1}. <em style="color:#c0bfff;">"${ex.sent}"</em> <span style="color:#44446a;">${ex.hint}</span></div>`;
+});
+hwEl.innerHTML+=`<div style="margin-top:.75rem;font-size:12px;color:#44446a;">Respuestas: 1. proud &nbsp;|&nbsp; 2. give &nbsp;|&nbsp; 3. honest &nbsp;|&nbsp; 4. available &nbsp;|&nbsp; 5. show</div>`;
+</script>
